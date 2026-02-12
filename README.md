@@ -50,3 +50,11 @@ Authorized users can source redacted/private assets from:
 ## Contributing
 
 See `CONTRIBUTING.md` for branch, PR, testing, and code policy requirements.
+
+## Initial Issue Bootstrap
+
+After authenticating GitHub CLI, create the planned issue backlog with:
+
+```powershell
+./tools/Create-InitialIssues.ps1
+```
