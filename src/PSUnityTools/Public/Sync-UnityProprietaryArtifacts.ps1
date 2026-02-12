@@ -22,6 +22,11 @@ function Sync-UnityProprietaryArtifacts {
     .PARAMETER MapPath
     Path to the `.psd1` mapping file that defines source and destination paths.
 
+    .PARAMETER OfflineArtifactsPath
+    Local fallback path used for offline/air-gap packaging when the private
+    GitHub repository cannot be reached. Defaults to `.artifacts/Artifacts`
+    under the repository root.
+
     .PARAMETER Force
     Overwrites existing destination files during copy operations.
 
@@ -54,6 +59,10 @@ function Sync-UnityProprietaryArtifacts {
         [string]$MapPath = (Join-Path -Path (Resolve-Path -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../..')).Path -ChildPath 'tools/proprietary-map.psd1'),
 
         [Parameter()]
+        [ValidateNotNullOrEmpty()]
+        [string]$OfflineArtifactsPath = (Join-Path -Path (Resolve-Path -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../..')).Path -ChildPath '.artifacts/Artifacts'),
+
+        [Parameter()]
         [switch]$Force
     )
 
@@ -61,5 +70,6 @@ function Sync-UnityProprietaryArtifacts {
         -RepositoryRoot $RepositoryRoot `
         -ArtifactsRepository $ArtifactsRepository `
         -MapPath $MapPath `
+        -OfflineArtifactsPath $OfflineArtifactsPath `
         -Force:$Force.IsPresent
 }

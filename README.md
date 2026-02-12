@@ -38,6 +38,8 @@ Authorized users can source redacted/private assets from:
 
 - `https://github.com/josiah-nelson/Artifacts`
 
+For offline/air-gap packaging, keep a local mirror at `.artifacts/Artifacts` that matches the private repository structure.
+
 ## Migration Plan (Initial)
 
 1. Inventory current scripts and classify by domain (API, camera ops, user/device admin, reporting).

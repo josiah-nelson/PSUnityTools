@@ -25,6 +25,10 @@ param(
     [string]$MapPath = (Join-Path $PSScriptRoot 'proprietary-map.psd1'),
 
     [Parameter()]
+    [ValidateNotNullOrEmpty()]
+    [string]$OfflineArtifactsPath = (Join-Path $RepositoryRoot '.artifacts/Artifacts'),
+
+    [Parameter()]
     [switch]$Force
 )
 
@@ -34,6 +38,7 @@ $syncParams = @{
     RepositoryRoot     = $RepositoryRoot
     ArtifactsRepository = $ArtifactsRepository
     MapPath            = $MapPath
+    OfflineArtifactsPath = $OfflineArtifactsPath
     Force              = $Force.IsPresent
     Verbose            = $true
 }

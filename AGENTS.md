@@ -29,8 +29,15 @@ If any questionable content is found, stop and flag it in the PR notes.
 - Proprietary artifacts may be referenced through:
   - `tools/proprietary-map.psd1`
   - `tools/Sync-ProprietaryArtifacts.ps1`
+- Maintain an offline/air-gap mirror at `.artifacts/Artifacts` when needed.
 - Authorized source repository: `https://github.com/josiah-nelson/Artifacts`
 - Include a clear note when a feature depends on proprietary code and state that access is limited to authorized parties to comply with copyright law.
+
+## Unity Discovery Notes (Required)
+
+- Document key discoveries about Unity architecture, proprietary logic, or implementation behavior in `.artifacts/discovery-notes/`.
+- Discovery notes in `.artifacts` are for manual transfer to the private artifacts repository and must not be committed to this repository.
+- When GitHub artifact sync is unavailable, agents should assume `.artifacts/Artifacts` contains a full mirror with the same structure as `josiah-nelson/Artifacts`.
 
 ## Coding Expectations
 

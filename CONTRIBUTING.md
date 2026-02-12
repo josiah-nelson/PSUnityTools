@@ -34,6 +34,7 @@ Invoke-Pester ./tests
 - Do not commit closed-source or proprietary third-party code into this repository.
 - If proprietary components are required for runtime, use the authorized fetch path in `tools/Sync-ProprietaryArtifacts.ps1`.
 - Reference proprietary dependencies in documentation and mapping files, not committed binaries/source.
+- Store Unity architecture/functionality discovery notes in `.artifacts/discovery-notes/` and manually transfer them to the private artifacts repository.
 - Contributors must complete the “third-party/proprietary scan” checklist in every PR.
 
 ## Security and Compliance Checklist

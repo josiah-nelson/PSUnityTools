@@ -12,6 +12,7 @@ coverage/
 # Local proprietary artifact landing zones
 external/proprietary/
 artifacts/
+.artifacts/
 
 # OS noise
 .DS_Store

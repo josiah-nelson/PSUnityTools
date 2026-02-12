@@ -14,6 +14,10 @@ function Invoke-ProprietaryArtifactSync {
         [string]$MapPath,
 
         [Parameter()]
+        [ValidateNotNullOrEmpty()]
+        [string]$OfflineArtifactsPath,
+
+        [Parameter()]
         [switch]$Force
     )
 
@@ -29,15 +33,49 @@ function Invoke-ProprietaryArtifactSync {
         return @()
     }
 
-    $tempRoot = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath 'psunitytools-artifacts'
-    $artifactCheckoutPath = Join-Path -Path $tempRoot -ChildPath 'Artifacts'
-
-    if (-not (Test-Path -LiteralPath $artifactCheckoutPath -PathType Container)) {
-        New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
-        & git clone $ArtifactsRepository $artifactCheckoutPath | Out-Null
+    if (-not $OfflineArtifactsPath) {
+        $OfflineArtifactsPath = Join-Path -Path $RepositoryRoot -ChildPath '.artifacts/Artifacts'
     }
-    else {
-        & git -C $artifactCheckoutPath pull --ff-only | Out-Null
+
+    $tempRoot = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath 'psunitytools-artifacts'
+    $remoteCheckoutPath = Join-Path -Path $tempRoot -ChildPath 'Artifacts'
+    $artifactSourcePath = $null
+    $artifactSourceMode = $null
+    $remoteFetchSucceeded = $false
+
+    New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+
+    try {
+        if (-not (Test-Path -LiteralPath $remoteCheckoutPath -PathType Container)) {
+            & git clone $ArtifactsRepository $remoteCheckoutPath | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "git clone failed with exit code $LASTEXITCODE"
+            }
+        }
+        else {
+            & git -C $remoteCheckoutPath pull --ff-only | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "git pull failed with exit code $LASTEXITCODE"
+            }
+        }
+
+        $remoteFetchSucceeded = $true
+        $artifactSourcePath = $remoteCheckoutPath
+        $artifactSourceMode = 'Remote'
+    }
+    catch {
+        Write-Warning "Unable to refresh artifacts from '$ArtifactsRepository'. Attempting offline fallback at '$OfflineArtifactsPath'."
+    }
+
+    if (-not $remoteFetchSucceeded) {
+        if (Test-Path -LiteralPath $OfflineArtifactsPath -PathType Container) {
+            # Air-gap path: assume .artifacts contains a full mirror matching Artifacts repository layout.
+            $artifactSourcePath = $OfflineArtifactsPath
+            $artifactSourceMode = 'Offline'
+        }
+        else {
+            throw "Unable to retrieve proprietary artifacts from '$ArtifactsRepository' and no offline mirror found at '$OfflineArtifactsPath'."
+        }
     }
 
     $results = foreach ($item in $items) {
@@ -45,11 +83,11 @@ function Invoke-ProprietaryArtifactSync {
             throw 'Each map item must include SourcePath and DestinationPath.'
         }
 
-        $source = Join-Path -Path $artifactCheckoutPath -ChildPath $item.SourcePath
+        $source = Join-Path -Path $artifactSourcePath -ChildPath $item.SourcePath
         $destination = Join-Path -Path $RepositoryRoot -ChildPath $item.DestinationPath
 
         if (-not (Test-Path -LiteralPath $source)) {
-            throw "Configured proprietary source not found: $source"
+            throw "Configured proprietary source not found in $artifactSourceMode mirror: $source"
         }
 
         $destinationParent = Split-Path -Path $destination -Parent
@@ -64,6 +102,7 @@ function Invoke-ProprietaryArtifactSync {
             SourcePath      = $item.SourcePath
             DestinationPath = $item.DestinationPath
             Updated         = $true
+            SourceMode      = $artifactSourceMode
         }
     }
 

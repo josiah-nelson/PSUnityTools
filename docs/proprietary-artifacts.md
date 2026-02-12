@@ -21,6 +21,12 @@ Access is restricted to authorized parties. This separation is required to compl
 
 3. The script fetches from the private Artifacts repository and copies only mapped files.
 
+If the script cannot reach GitHub, it automatically falls back to the local offline mirror:
+
+- `.artifacts/Artifacts`
+
+For this fallback mode, `.artifacts/Artifacts` must contain a complete copy of the private repository with the same directory structure.
+
 ## Example Mapping
 
 ```powershell
@@ -34,5 +40,7 @@ Access is restricted to authorized parties. This separation is required to compl
 ## Notes for Contributors and Agents
 
 - Never commit proprietary assets after sync.
+- Keep offline/air-gap mirror content in `.artifacts/Artifacts` only.
+- Keep architecture and logic discovery notes in `.artifacts/discovery-notes/` for manual push to the private repository.
 - Add `.gitignore` rules for any local proprietary output directories.
 - Document proprietary dependency requirements in PR descriptions.
