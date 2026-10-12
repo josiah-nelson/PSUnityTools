@@ -47,8 +47,6 @@ Set-Service -Name LanmanServer -StartupType Automatic
 ## Disable unused Adapters 
 Get-NetAdapter | Where-Object {$_.Status -ne "Up"} | Disable-NetAdapter -Confirm:$false
 
-## Disable DNS registratrion on all adapters except KO:
-
 ## Set currently active Adapters to Private 
 Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -match "Public" } | Set-NetConnectionProfile -NetworkCategory Private
 
@@ -187,7 +185,7 @@ Restart-Service -Name AvigilonUnityWebEndpointService
 
 Enable-PSRemoting -Force -SkipNetworkProfileCheck
 Set-ExecutionPolicy -ExecutionPolicy Bypass -Force
-Set-Item WSMan:\localhost\Client\TrustedHosts -Value '*.na.ko.com' -Force
+Set-Item WSMan:\localhost\Client\TrustedHosts -Value '*' -Force
 
 # Check current PowerShell version
 if ($PSVersionTable.PSVersion.Major -ge 7) {
