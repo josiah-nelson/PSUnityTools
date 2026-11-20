@@ -1,0 +1,18 @@
+# PowerShell
+*.psd1.bak
+*.psm1.bak
+
+# Build/test output
+TestResults/
+coverage/
+
+# VS Code
+.vscode/
+
+# Local proprietary artifact landing zones
+external/proprietary/
+artifacts/
+.artifacts/
+
+# OS noise
+.DS_Store
